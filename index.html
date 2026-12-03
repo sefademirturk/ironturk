@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IronTurk · Ücretsiz kuvvet antrenmanı</title>
+<meta name="description" content="Ücretsiz, yüz yüze kuvvet antrenmanı. Squat, deadlift, bench press ve temel hareketleri doğru teknikle, küçük gruplar hâlinde öğren.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: gece salonu; sakin, kendinden emin, gösterişsiz.
+IDEA: platformun üstünde ışıkta duran bir figür ve yarışma plakaları; site bir antrenman salonu gibi davranır.
+PICTURE: sürüklenip döndürülebilen 3D kas figürü (WebGL), 3D halter; kartlar fareyle eğilir.
+COLOUR and TYPE: kömür siyahı zemin, plaka kırmızısı vurgu, mavi/sarı/yeşil yalnızca anlam taşırken; Barlow Condensed + Barlow.
+LAYOUT: tam genişlik koyu bantlar, içerik 1240px, 900px altında tek sütun (başlık, figür, kontroller).
+*/
+:root{color-scheme:dark;--bg:#111214;--band:#17181b;--panel:#1e2024;--line:#2e3136;--ink:#f1efea;--mute:#a19d95;
+  --red:#d7262f;--blue:#2f6fd6;--yellow:#efb41a;--green:#2f9a55;--head:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:var(--head);line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(40px,5.4vw,58px);font-weight:800}
+h2{font-size:clamp(30px,3.6vw,44px);font-weight:700}
+h3{font-size:23px;font-weight:700}
+p{margin:0 0 1em;max-width:66ch}
+a{color:inherit}
+button,input,select{font:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.band.alt{background:var(--band)}
+.sub{color:var(--mute);margin-bottom:28px}
+.small{font-size:14px;color:var(--mute)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+/* üst menü */
+.top{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);background:rgba(17,18,20,.86);backdrop-filter:blur(10px);border-bottom:1px solid #24262a}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px/1 var(--head);white-space:nowrap}
+.brand svg{width:44px;height:18px}
+.nav{display:flex;gap:2px;margin-left:auto;overflow-x:auto}
+.nav a{padding:10px 11px;border-radius:6px;text-decoration:none;color:var(--mute);font-weight:500;white-space:nowrap}
+.nav a:hover{color:var(--ink);background:#23252a}
+.sosyal{display:flex;gap:8px}
+.sbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border-radius:999px;text-decoration:none;font-weight:600;border:1.5px solid var(--line);white-space:nowrap}
+.sbtn svg{width:18px;height:18px}
+.sbtn.wp{background:var(--green);border-color:var(--green);color:#fff}
+.sbtn:hover{filter:brightness(1.12)}
+
+/* hero */
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:center;padding:clamp(24px,4vw,56px) max(5vw,16px) clamp(32px,5vw,72px);
+  background:radial-gradient(45% 60% at 70% 50%,#2b2224 0%,#161719 62%,#111214 100%)}
+.hero-text{max-width:600px;justify-self:end;width:100%}
+.lead{color:var(--mute);font-size:18px}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0 22px}
+.btn{border:0;background:var(--red);color:#fff;font-weight:600;padding:12px 22px;min-height:48px;border-radius:10px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn.ghost{background:none;border:1.5px solid var(--line);color:var(--ink)}
+.btn:hover{filter:brightness(1.1)}
+.facts{display:flex;gap:22px;flex-wrap:wrap;color:var(--mute);font-size:15px;margin-top:8px}
+.facts b{display:block;color:var(--ink);font:800 30px/1 var(--head)}
+.stage{position:relative;height:min(72vh,600px);min-height:420px}
+.stage .cv{position:absolute;inset:0}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:none}
+.stage canvas:active{cursor:grabbing}
+.ipucu{position:absolute;left:50%;bottom:8px;transform:translateX(-50%);font-size:13.5px;color:var(--mute);background:rgba(17,18,20,.7);padding:6px 12px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.yukle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:rgba(30,32,36,.9);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:min(560px,100%)}
+.yukle label{font-weight:600}
+.yukle input{width:96px;font:800 24px var(--head);text-align:right;padding:4px 8px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#141518;color:var(--ink)}
+.yukle select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#141518;color:var(--ink);padding:0 10px}
+.adim{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:#24262b;color:var(--ink);font-size:22px;cursor:pointer}
+.yukle .plist{flex-basis:100%;justify-content:center}
+.ipucu{top:10px;bottom:auto}
+.kart3d{position:absolute;right:0;top:calc(4% + 58px);width:min(300px,44%);background:rgba(30,32,36,.88);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:16px 16px 10px;box-shadow:0 20px 50px rgba(0,0,0,.45);transform:perspective(900px) rotateY(-10deg);transform-origin:right center}
+.kart3d h3{font-size:26px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.kart3d ul{list-style:none;margin:0;padding:0}
+.kart3d li{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #33363c;font-size:15px}
+.kart3d li span{color:var(--mute);font-size:13px;white-space:nowrap}
+.mod{position:absolute;right:0;top:4%;display:flex;gap:6px}
+.mod button{border:1.5px solid var(--line);background:rgba(30,32,36,.85);color:var(--mute);border-radius:10px;min-height:44px;padding:0 14px;cursor:pointer;font-weight:600;text-align:left}
+.mod button[aria-pressed=true]{background:var(--ink);color:#111;border-color:var(--ink)}
+.lejant{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-top:6px}
+.lejant i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+
+/* programlar: 3D eğilen kartlar */
+.progs{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:18px;perspective:1100px}
+.prog{position:relative;background:linear-gradient(160deg,#23252a,#1a1b1f);border:1px solid var(--line);border-radius:16px;padding:24px;transform-style:preserve-3d;transition:transform .25s ease-out,box-shadow .25s;will-change:transform}
+.prog:hover{box-shadow:0 30px 60px rgba(0,0,0,.5)}
+.prog>*{transform:translateZ(30px)}
+.prog .plaka{position:absolute;right:20px;top:-18px;width:64px;height:64px;border-radius:50%;transform:translateZ(60px);box-shadow:inset 0 0 0 9px rgba(0,0,0,.25),inset 0 0 0 22px rgba(255,255,255,.06),0 10px 20px rgba(0,0,0,.4)}
+.prog .plaka::after{content:"";position:absolute;inset:26px;border-radius:50%;background:#111}
+.prog h3{font-size:28px;margin-top:8px}
+.prog .ozet{font-weight:600;margin-bottom:10px}
+.prog p{color:var(--mute);font-size:15.5px}
+.meter{height:8px;background:#2c2f34;border-radius:999px;overflow:hidden;margin:6px 0}
+.meter div{height:100%;background:var(--red)}
+.prog .btn{margin-top:10px}
+
+/* araçlar: 3D halter */
+.arac{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.bar3d{position:relative;height:340px;background:radial-gradient(70% 80% at 50% 60%,#22242a,#151619);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.bar3d canvas{position:absolute;inset:0;width:100%;height:100%}
+.form{display:grid;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:15px}
+.field input,.field select{font-size:16px;font-weight:400;padding:10px 12px;min-height:46px;border:1.5px solid var(--line);border-radius:10px;background:#141518;color:var(--ink);width:100%}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sonuc{font:800 clamp(34px,4.6vw,48px)/1 var(--head)}
+.plist{display:flex;flex-wrap:wrap;gap:6px}
+.plist span{display:inline-flex;align-items:center;gap:6px;font-size:14px;padding:4px 10px;border-radius:999px;background:#24262b}
+.plist i{width:10px;height:10px;border-radius:50%}
+
+/* gelişim */
+.gelisim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,56px);align-items:center}
+.gk{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;transform:perspective(1200px) rotateX(6deg) rotateY(-8deg);box-shadow:0 30px 60px rgba(0,0,0,.45)}
+.gs{display:grid;grid-template-columns:110px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:10px 0}
+.gs b{font-weight:600}
+.gb{position:relative;height:30px;background:#141518;border-radius:7px;overflow:hidden}
+.gb i{position:absolute;left:0;top:0;bottom:0;border-radius:7px}
+.gb i.a{background:#4a4d54}.gb i.b{background:var(--blue);opacity:.85;height:50%;top:50%}
+.gb i.a{height:50%}
+.gf{color:var(--green);font-weight:600;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+
+/* iletişim */
+.iletisim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:8px}
+.ibtn{display:flex;align-items:center;gap:16px;padding:22px;border-radius:16px;text-decoration:none;border:1px solid var(--line);background:var(--panel);transition:transform .2s}
+.ibtn:hover{transform:translateY(-3px)}
+.ibtn svg{width:44px;height:44px;flex:none}
+.ibtn b{display:block;font:700 24px/1.1 var(--head)}
+.ibtn span{color:var(--mute);font-size:15px}
+.ibtn.wp{background:linear-gradient(135deg,#1f6b3c,#17532f);border-color:#2a7d49}
+.ibtn.wp span{color:#cde9d6}
+.sss details{border-top:1px solid var(--line);padding:4px 0}
+.sss summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.sss p{color:var(--mute)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.foot{display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:22px max(5vw,16px);font-size:14px;color:var(--mute);border-top:1px solid #24262a}
+.taslak{position:fixed;left:12px;bottom:12px;z-index:40;background:var(--yellow);color:#111;font-weight:600;font-size:13px;padding:6px 10px;border-radius:8px}
+
+
+/* yorum plakaları */
+.yorum{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:center}
+.ybar{position:relative;height:380px;border-radius:18px;background:radial-gradient(70% 80% at 50% 55%,#23252b,#141518);border:1px solid var(--line);overflow:hidden}
+.ybar canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer;touch-action:pan-y}
+.ykart{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--line);border-radius:14px;padding:18px 20px;min-height:150px;transition:border-color .3s}
+.ykart blockquote{margin:0 0 10px;font-size:18px;line-height:1.5}
+.ykart .kim{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px}
+.ykart .bas{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 16px var(--head);color:#fff;box-shadow:inset 0 0 0 5px rgba(0,0,0,.25)}
+.ykart .etiket{display:inline-block;font-size:12px;font-weight:600;background:var(--yellow);color:#111;border-radius:4px;padding:2px 7px;margin-bottom:8px}
+/* galeri */
+.galeri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;perspective:1200px}
+.kare{margin:0;aspect-ratio:4/3;border:2px dashed #3a3d43;border-radius:14px;display:grid;place-items:center;text-align:center;padding:16px;background:repeating-linear-gradient(135deg,#1a1b1f 0 14px,#1c1d21 14px 28px);transition:transform .25s}
+.kare:hover{transform:rotateX(4deg) rotateY(-5deg) translateZ(8px)}
+.kare.genis{grid-column:span 2;grid-row:span 2;aspect-ratio:auto}
+.kare svg{width:40px;height:40px;fill:none;stroke:var(--mute);stroke-width:1.6;margin:0 auto 8px;display:block}
+.kare b{display:block;font:700 20px var(--head)}
+.kare span{font-size:14px;color:var(--mute)}
+@media (max-width:900px){.yorum{grid-template-columns:1fr}.galeri{grid-template-columns:1fr 1fr}.kare.genis{grid-column:1/-1;grid-row:auto;aspect-ratio:16/9}}
+@media (max-width:900px){
+  .mod{position:relative;right:auto;top:auto;margin-top:8px}
+  .hero{grid-template-columns:1fr}
+  .hero-text{display:contents}
+  .hero h1{order:0}.lead{order:1}.stage{order:2;height:auto}.cta{order:3}.facts{order:4}
+  .arac,.gelisim,.two,.iletisim{grid-template-columns:1fr}
+  .top .nav{display:none}
+  .yukle{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;background:rgba(30,32,36,.9);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:min(560px,100%)}
+.yukle label{font-weight:600}
+.yukle input{width:96px;font:800 24px var(--head);text-align:right;padding:4px 8px;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#141518;color:var(--ink)}
+.yukle select{min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:#141518;color:var(--ink);padding:0 10px}
+.adim{width:44px;height:44px;border-radius:10px;border:1.5px solid var(--line);background:#24262b;color:var(--ink);font-size:22px;cursor:pointer}
+.yukle .plist{flex-basis:100%;justify-content:center}
+.ipucu{top:10px;bottom:auto}
+.kart3d{position:relative;right:auto;top:auto;width:100%;transform:none;margin-top:8px}
+  .stage{height:auto;min-height:0}.stage .cv{position:relative;height:300px}.yukle{position:relative;left:auto;bottom:auto;transform:none;margin-top:8px}
+  .gk{transform:none}
+}
+@media (max-width:600px){.row2{grid-template-columns:1fr}.sbtn .yazi{display:none}.gs{grid-template-columns:84px minmax(0,1fr) 70px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#"><svg viewBox="0 0 64 24" aria-hidden="true"><rect x="0" y="4" width="7" height="16" rx="1.5" fill="#d7262f"/><rect x="8" y="1" width="6" height="22" rx="1.5" fill="#2f6fd6"/><rect x="15" y="10" width="34" height="4" rx="2" fill="#f1efea"/><rect x="50" y="1" width="6" height="22" rx="1.5" fill="#2f6fd6"/><rect x="57" y="4" width="7" height="16" rx="1.5" fill="#d7262f"/></svg>IronTurk</a>
+  <nav class="nav" aria-label="Bölümler"><a href="#programlar">Programlar</a><a href="#yorumlar">Yorumlar</a><a href="#gelisim">Gelişim</a><a href="#iletisim">İletişim</a></nav>
+  <div class="sosyal">
+    <a class="sbtn" href="https://instagram.com/demirtrkharun" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg><span class="yazi">Instagram</span></a>
+    <a class="sbtn wp" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%27teki%20%C3%BCcretsiz%20programlar%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/></svg><span class="yazi">WhatsApp</span></a>
+  </div>
+</header>
+
+<main>
+<section class="hero" id="harita">
+  <div class="hero-text">
+    <h1>Ücretsiz, yüz yüze kuvvet antrenmanı</h1>
+    <p class="lead">Squat, deadlift, bench press ve temel hareketleri doğru teknikle, küçük gruplar hâlinde öğren. Hiçbir ücret yok.</p>
+    <div class="cta">
+      <a class="btn" href="#programlar">Programlara bak</a>
+      <a class="btn ghost" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%27teki%20%C3%BCcretsiz%20programlar%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan soru sor</a>
+    </div>
+    <div class="facts"><span><b>0 ₺</b>her şey ücretsiz</span><span><b>Yüz yüze</b>küçük gruplar</span><span><b>3</b>program</span></div>
+  </div>
+  <div class="stage">
+    <div class="cv"><canvas id="halter" aria-label="3D halter; sürükleyerek çevir"></canvas></div>
+    <div class="yukle">
+      <label for="h-kg">Bara yükle</label>
+      <button type="button" class="adim" data-adim="-2.5" aria-label="2,5 kg azalt">−</button>
+      <input id="h-kg" type="number" min="20" step="2.5" value="102.5" inputmode="decimal"><span>kg</span>
+      <button type="button" class="adim" data-adim="2.5" aria-label="2,5 kg artır">+</button>
+      <select id="h-bar" aria-label="Bar ağırlığı"><option value="20">20 kg bar</option><option value="15">15 kg bar</option></select>
+      <div class="plist" id="h-liste"></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="programlar">
+  <div class="wrap">
+    <h2>Programlar</h2>
+    <p class="sub">Hepsi yüz yüze ve ücretsiz. Sana uyanı seç, başvur.</p>
+    <div class="progs">
+      <article class="prog"><span class="plaka" style="background:var(--blue)"></span><h3>Başlangıç Grubu</h3><p class="ozet">8 hafta · haftada 2 yüz yüze ders</p><p>Temel hareketleri küçük bir grupla doğru teknikle öğren. İlk ve son derste kısa testler, sonunda gelişim kartı.</p><p class="small">Yerler sınırlı; başvuru sırasına göre alınır.</p><a class="btn" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%20Ba%C5%9Flang%C4%B1%C3%A7%20Grubu%20program%C4%B1na%20ba%C5%9Fvurmak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan başvur</a></article>
+      <article class="prog"><span class="plaka" style="background:var(--red)"></span><h3>Birebir Teknik Seansı</h3><p class="ozet">Tek seferlik 45 dakika · randevuyla</p><p>Squat, deadlift ve bench press tekniğini birebir incele. Uygun saati WhatsApp'tan birlikte belirleriz.</p><p class="small">Yerler sınırlı; başvuru sırasına göre alınır.</p><a class="btn" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%20Birebir%20Teknik%20Seans%C4%B1%20program%C4%B1na%20ba%C5%9Fvurmak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan başvur</a></article>
+      <article class="prog"><span class="plaka" style="background:var(--yellow)"></span><h3>Uzaktan Takip</h3><p class="ozet">8 hafta · haftalık check-in</p><p>Kendi programını uygula, her hafta 1 dakikalık check-in yap, ayda bir yüz yüze form kontrolüne gel.</p><p class="small">Yerler sınırlı; başvuru sırasına göre alınır.</p><a class="btn" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%20Uzaktan%20Takip%20program%C4%B1na%20ba%C5%9Fvurmak%20istiyorum." target="_blank" rel="noopener">WhatsApp'tan başvur</a></article>
+    </div>
+    
+  </div>
+</section>
+
+<section class="band" id="gelisim">
+  <div class="wrap gelisim">
+    <div>
+      <h2>Önce-sonra fotoğrafı yok, ölçülebilir ilerleme var</h2>
+      <p class="sub">İlk ve son yüz yüze derste kısa testler yapılır. Gelişim kartın yalnızca sana verilir, hiçbir yerde yayınlanmaz.</p>
+      <p class="small">Yandaki kart örnek değerlerle gösterilmiştir.</p>
+    </div>
+    <div class="gk">
+      <h3>Gelişim kartı · 8 hafta</h3>
+      <div class="gs"><b>Şınav</b><div class="gb"><i class="a" style="width:52%"></i><i class="b" style="width:83%"></i></div><span class="gf">12 → 19</span></div>
+      <div class="gs"><b>Squat</b><div class="gb"><i class="a" style="width:62%"></i><i class="b" style="width:82%"></i></div><span class="gf">28 → 37</span></div>
+      <div class="gs"><b>Plank</b><div class="gb"><i class="a" style="width:45%"></i><i class="b" style="width:85%"></i></div><span class="gf">40 → 75 sn</span></div>
+      <div class="gs"><b>Nabız</b><div class="gb"><i class="a" style="width:90%"></i><i class="b" style="width:80%"></i></div><span class="gf">78 → 70</span></div>
+      <div class="lejant"><span><i style="background:#4a4d54"></i>Başlangıç</span><span><i style="background:var(--blue)"></i>8. hafta</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="band alt" id="yorumlar">
+  <div class="wrap yorum">
+    <div>
+      <h2>Gelenlerin yorumları</h2>
+      <p class="sub">Her yorum bara takılan bir plaka. Program bitince yorumunu yazarsın; izninle ve onaydan sonra burada yeni bir plaka olarak yerini alır. Plakanın rengi katılınan programı gösterir.</p>
+      <div class="lejant"><span><i style="background:var(--blue)"></i>Başlangıç Grubu</span><span><i style="background:var(--red)"></i>Birebir Teknik</span><span><i style="background:var(--yellow)"></i>Uzaktan Takip</span><span><i style="background:#2a2c31;border:1px solid #555"></i>Boş, ilk yorumu bekliyor</span></div>
+      <article class="ykart" id="ykart" aria-live="polite"></article>
+    </div>
+    <div class="ybar"><canvas id="ycv" aria-label="Yorum plakaları; bir plakaya dokun"></canvas></div>
+  </div>
+</section>
+
+<section class="band alt" id="iletisim">
+  <div class="wrap two">
+    <div>
+      <h2>Bir sorunun mu var? Yaz.</h2>
+      <p class="sub">Programlar, dersler ya da teknik hakkında doğrudan bana ulaşabilirsin.</p>
+      <div class="iletisim">
+        <a class="ibtn wp" href="https://wa.me/905512676690?text=Merhaba%2C%20IronTurk%27teki%20%C3%BCcretsiz%20programlar%20hakk%C4%B1nda%20bilgi%20almak%20istiyorum." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5" stroke-linecap="round"/></svg><div><b>WhatsApp</b></div></a>
+        <a class="ibtn" href="https://instagram.com/demirtrkharun" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="#f1efea" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="#f1efea"/></svg><div><b>Instagram</b></div></a>
+      </div>
+    </div>
+    <div class="sss">
+      <h3>Sık sorulanlar</h3>
+      <details><summary>Gerçekten ücretsiz mi?</summary><p>Evet. Program, ders, randevu ve site tamamen ücretsiz; bağış ya da hediye de kabul edilmez.</p></details>
+      <details><summary>Takviye ya da diyet listesi veriyor musun?</summary><p>Hayır. Takviye önerilmez, kişiye özel diyet listesi hazırlanmaz; beslenme için diyetisyene danış.</p></details>
+      <details><summary>Hiç spor yapmadım, katılabilir miyim?</summary><p>Evet, Başlangıç Grubu tam bunun için. Sağlık durumundan emin değilsen önce doktoruna danış.</p></details>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="foot"><span>IronTurk · gönüllü eğitim sitesi</span><span>Reklam, bağış, ücretli içerik ve sponsorluk içermez.</span></footer>
+
+<script>
+{
+/* ---------- veri ---------- */
+/* IronTurk – ortak veriler (site ve yönetim sayfası birlikte kullanır). */
+const KAS = {
+  gogus:'Göğüs', omuz:'Omuz', biceps:'Biceps', triceps:'Triceps', karin:'Karın',
+  on_bacak:'Ön bacak', trapez:'Trapez', kanat:'Sırt (kanat)', alt_sirt:'Bel (alt sırt)',
+  kalca:'Kalça', arka_bacak:'Arka bacak', baldir:'Baldır'
+};
+const EKIPMAN = { vucut:'Vücut ağırlığı', dambil:'Dambıl', halter:'Halter', makine:'Makine / kablo' };
+const SEVIYE = ['', 'Başlangıç', 'Orta', 'İleri'];
+
+// m: çalışan kaslar (ilki ana kas), q: ekipman, l: seviye (1-3), c: teknik ipucu
+const HAREKETLER = [
+  {id:1, n:'Şınav', e:'Push-up', m:['gogus','triceps','omuz'], q:'vucut', l:1, c:'Eller omuz genişliğinde, gövde baştan topuğa düz. Göğüs yere bir yumruk kalana kadar in, iterek kalk. Zorlanırsan dizlerini yere koy.'},
+  {id:2, n:'Bench press', e:'Bench press', m:['gogus','triceps','omuz'], q:'halter', l:2, c:'Kürek kemiklerini birbirine sıkıştır, ayakların yerde sabit. Bar göğsün alt kısmına kontrollü insin; dirsekler gövdeyle yaklaşık 45 derece.'},
+  {id:3, n:'Eğimli dambıl press', e:'Incline dumbbell press', m:['gogus','omuz','triceps'], q:'dambil', l:1, c:'Sehpa 30 derece. Dambılları göğsün üst hizasına indir, yukarıda birbirine yaklaştırarak it.'},
+  {id:4, n:'Dips', e:'Dips', m:['gogus','triceps','omuz'], q:'vucut', l:2, c:'Gövdeyi hafif öne eğ, omuzlar dirsek hizasına inene kadar alçal. Omzunda ağrı olursa hareketi kısalt.'},
+  {id:5, n:'Barfiks', e:'Pull-up', m:['kanat','biceps'], q:'vucut', l:2, c:'Kollar tam açık başla, göğsü bara doğru çek. Yapamıyorsan lastik bantla ya da yalnızca yavaş iniş yaparak başla.'},
+  {id:6, n:'Halter row', e:'Barbell row', m:['kanat','trapez','biceps'], q:'halter', l:2, c:'Kalçadan öne eğil, sırt düz. Barı göbek hizasına çek, kürek kemiklerini sık.'},
+  {id:7, n:'Tek kol dambıl row', e:'One-arm dumbbell row', m:['kanat','biceps'], q:'dambil', l:1, c:'Bir el ve diz sehpada. Dambılı kalçaya doğru çek, dirseği gövdeye yakın tut.'},
+  {id:8, n:'Lat pulldown', e:'Lat pulldown', m:['kanat','biceps'], q:'makine', l:1, c:'Barı köprücük kemiğine çek, göğsü hafif yukarı kaldır. Gövdeyle sallanma.'},
+  {id:9, n:'Halterle omuz press', e:'Overhead press', m:['omuz','triceps'], q:'halter', l:2, c:'Ayakta, karın ve kalça sıkı. Barı yüzünün önünden geçirip başın üstünde kilitle.'},
+  {id:10, n:'Yana açış', e:'Lateral raise', m:['omuz'], q:'dambil', l:1, c:'Dirsekler hafif bükük, dambılları omuz hizasına kadar yana kaldır. Hafif ağırlıkla, sallamadan.'},
+  {id:11, n:'Face pull', e:'Face pull', m:['omuz','trapez'], q:'makine', l:1, c:'Halatı yüzüne doğru çek, elleri kulak hizasında ayır. Arka omuz ve duruş için.'},
+  {id:12, n:'Dambıl curl', e:'Biceps curl', m:['biceps'], q:'dambil', l:1, c:'Dirsekler gövdenin yanında sabit. Yukarıda sık, yavaş indir.'},
+  {id:13, n:'Çekiç curl', e:'Hammer curl', m:['biceps'], q:'dambil', l:1, c:'Avuç içleri birbirine bakar. Ön kol ve biceps birlikte çalışır.'},
+  {id:14, n:'Triceps pushdown', e:'Triceps pushdown', m:['triceps'], q:'makine', l:1, c:'Dirsekler gövdeye yapışık, yalnızca ön kol hareket eder. Aşağıda kolu tam aç.'},
+  {id:15, n:'Ensenin üstünden triceps', e:'Overhead triceps extension', m:['triceps'], q:'dambil', l:1, c:'Tek dambılı iki elle başın arkasına indir, dirsekler tavana baksın, yukarı it.'},
+  {id:16, n:'Squat', e:'Back squat', m:['on_bacak','kalca','alt_sirt'], q:'halter', l:2, c:'Bar sırtın üstünde, ayaklar omuz genişliğinde. Kalçayı geriye ve aşağı gönder, dizler parmak ucu yönünde. Sırt düz kalsın.'},
+  {id:17, n:'Goblet squat', e:'Goblet squat', m:['on_bacak','kalca'], q:'dambil', l:1, c:'Dambılı göğsünün önünde dik tut. Dirsekler dizlerin içinden geçecek kadar derin otur.'},
+  {id:18, n:'Vücut ağırlığıyla squat', e:'Bodyweight squat', m:['on_bacak','kalca'], q:'vucut', l:1, c:'Kollar önde, topuklar yerde. Sandalyeye oturur gibi in, kalk.'},
+  {id:19, n:'Öne hamle', e:'Lunge', m:['on_bacak','kalca'], q:'dambil', l:1, c:'Uzun bir adım at, iki diz de 90 derece olana kadar in. Ön topuktan iterek kalk.'},
+  {id:20, n:'Leg press', e:'Leg press', m:['on_bacak','kalca'], q:'makine', l:1, c:'Bel minderden kalkmasın. Dizleri kilitlemeden it.'},
+  {id:21, n:'Deadlift', e:'Deadlift', m:['arka_bacak','kalca','alt_sirt','trapez'], q:'halter', l:3, c:'Bar ayak ortasının üstünde. Sırt düz, göğüs açık; barı bacaklarına yakın tutarak kalça ve dizi birlikte aç. Teknik oturmadan ağırlık artırma.'},
+  {id:22, n:'Romen deadlift', e:'Romanian deadlift', m:['arka_bacak','kalca','alt_sirt'], q:'dambil', l:1, c:'Dizler hafif bükük. Kalçayı geriye iterek ağırlığı bacak boyunca kaydır; arka bacakta gerilme hissedince dur ve kalk.'},
+  {id:23, n:'Hip thrust', e:'Barbell hip thrust', m:['kalca','arka_bacak'], q:'halter', l:2, c:'Sırt sehpada, bar kalçada. Kalçayı gövdeyle düz çizgi olana kadar kaldır, yukarıda sık.'},
+  {id:24, n:'Leg curl', e:'Leg curl', m:['arka_bacak'], q:'makine', l:1, c:'Topukları kalçaya doğru çek, yavaş bırak.'},
+  {id:25, n:'Baldır kaldırma', e:'Calf raise', m:['baldir'], q:'vucut', l:1, c:'Basamak kenarında parmak uçlarına yüksel, topuğu aşağı sarkıtarak in.'},
+  {id:26, n:'Plank', e:'Plank', m:['karin'], q:'vucut', l:1, c:'Dirsekler omuz altında, kalça ne düşük ne yüksek. Karnı ve kalçayı sık, nefesi tutma.'},
+  {id:27, n:'Asılı bacak kaldırma', e:'Hanging leg raise', m:['karin'], q:'vucut', l:2, c:'Bara asıl, bacakları sallanmadan kalça hizasına kaldır.'},
+  {id:28, n:'Kablo crunch', e:'Cable crunch', m:['karin'], q:'makine', l:1, c:'Dizlerin üstünde, halatı başın yanında tut. Kalçayla değil karınla bükül.'},
+  {id:29, n:'Superman', e:'Back extension (floor)', m:['alt_sirt','kalca'], q:'vucut', l:1, c:'Yüzüstü yat, kol ve bacakları birlikte hafifçe kaldır, iki saniye tut.'},
+  {id:30, n:'Dambıl shrug', e:'Dumbbell shrug', m:['trapez'], q:'dambil', l:1, c:'Omuzları kulaklara doğru dik kaldır, döndürmeden indir.'},
+  {id:31, n:'Dambılla omuz press', e:'Dumbbell shoulder press', m:['omuz','triceps'], q:'dambil', l:1, c:'Oturarak, dambıllar kulak hizasından başlasın. Yukarıda kollar tam açılsın.'},
+  {id:32, n:'Kalça köprüsü', e:'Glute bridge', m:['kalca','arka_bacak'], q:'vucut', l:1, c:'Sırtüstü, dizler bükük. Kalçayı kaldır, yukarıda iki saniye sık.'}
+];
+const byId = Object.fromEntries(HAREKETLER.map(h => [h.id, h]));
+
+// Ücretsiz danışmanlık programları. Java tarafındaki ProgramService ile aynı kimlikler.
+// Sunucu çalışırken kontenjan bilgisi sunucudan gelir; bu liste yedek olarak kullanılır.
+const PROGRAMLAR = [
+  {id:'baslangic-grubu', ad:'Başlangıç Grubu', ozet:'8 hafta · haftada 2 yüz yüze grup dersi', aciklama:'Temel hareketleri küçük bir grupla, yüz yüze ve doğru teknikle öğren. İlk ve son derste kısa testler yapılır, gelişim kartın hazırlanır.', sureHafta:8, kontenjan:12},
+  {id:'birebir-teknik', ad:'Birebir Teknik Seansı', ozet:'Tek seferlik 45 dakika · randevuyla', aciklama:'Squat, deadlift ve bench press tekniğini birebir, yüz yüze incele. Uygun saati birlikte belirleriz.', sureHafta:1, kontenjan:30},
+  {id:'uzaktan-takip', ad:'Uzaktan Takip', ozet:'8 hafta · haftalık check-in ve form kontrolü', aciklama:'Kendi programını uygula; her hafta 1 dakikalık check-in yap, ayda bir yüz yüze form kontrolüne gel.', sureHafta:8, kontenjan:20}
+];
+
+// Gelişim kartındaki testler. iyi: 'artis' ya da 'azalis'
+const TESTLER = [
+  {k:'sinav', ad:'Şınav', birim:'tekrar / 1 dk', iyi:'artis'},
+  {k:'squat', ad:'Squat', birim:'tekrar / 1 dk', iyi:'artis'},
+  {k:'plankSn', ad:'Plank', birim:'saniye', iyi:'artis'},
+  {k:'nabiz', ad:'Dinlenik nabız', birim:'atım / dk', iyi:'azalis'}
+];
+
+
+/* ---------- küçük WebGL motoru ---------- */
+const M = {
+  I: () => new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,0,1]),
+  mul(a, b) { const o = new Float32Array(16); for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) { let s = 0; for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; },
+  T(x, y, z) { const m = M.I(); m[12] = x; m[13] = y; m[14] = z; return m; },
+  S(x, y, z) { const m = M.I(); m[0] = x; m[5] = y; m[10] = z; return m; },
+  RX(t) { const c = Math.cos(t), s = Math.sin(t); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); },
+  RY(t) { const c = Math.cos(t), s = Math.sin(t); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); },
+  RZ(t) { const c = Math.cos(t), s = Math.sin(t); return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]); },
+  P(f, a, n, fa) { const t = 1 / Math.tan(f / 2); return new Float32Array([t / a,0,0,0, 0,t,0,0, 0,0,(fa + n) / (n - fa),-1, 0,0,2 * fa * n / (n - fa),0]); },
+  m3: m => new Float32Array([m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]])
+};
+function kure(a = 28, b = 18) {
+  const p = [], ix = [];
+  for (let i = 0; i <= b; i++) { const v = i / b * Math.PI; for (let j = 0; j <= a; j++) { const u = j / a * 2 * Math.PI; p.push(Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)); } }
+  for (let i = 0; i < b; i++) for (let j = 0; j < a; j++) { const k = i * (a + 1) + j; ix.push(k, k + a + 1, k + 1, k + 1, k + a + 1, k + a + 2); }
+  return {p, n: p.slice(), ix};
+}
+function silindir(a = 40) {
+  const p = [], n = [], ix = [];
+  for (let j = 0; j <= a; j++) { const u = j / a * 2 * Math.PI, x = Math.cos(u), z = Math.sin(u); p.push(x, -.5, z, x, .5, z); n.push(x, 0, z, x, 0, z); }
+  for (let j = 0; j < a; j++) { const k = j * 2; ix.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
+  for (const y of [-.5, .5]) {
+    const m = p.length / 3; p.push(0, y, 0); n.push(0, Math.sign(y), 0);
+    for (let j = 0; j <= a; j++) { const u = j / a * 2 * Math.PI; p.push(Math.cos(u), y, Math.sin(u)); n.push(0, Math.sign(y), 0); }
+    for (let j = 0; j < a; j++) y > 0 ? ix.push(m, m + j + 2, m + j + 1) : ix.push(m, m + j + 1, m + j + 2);
+  }
+  return {p, n, ix};
+}
+const VS = `attribute vec3 p;attribute vec3 n;uniform mat4 uP,uMV;uniform mat3 uN;varying vec3 vN,vV;
+void main(){vec4 v=uMV*vec4(p,1.);vV=v.xyz;vN=uN*n;gl_Position=uP*v;}`;
+const FS = `precision mediump float;uniform vec3 uC;uniform float uPick,uGlow;varying vec3 vN,vV;
+void main(){if(uPick>.5){gl_FragColor=vec4(uC,1.);return;}
+vec3 N=normalize(vN);vec3 V=normalize(-vV),L=normalize(vec3(.45,.8,.6)),L2=normalize(vec3(-.8,.1,-.4));
+float d=max(dot(N,L),0.),d2=max(dot(N,L2),0.);float rim=pow(1.-max(dot(N,V),0.),3.);
+float sp=pow(max(dot(N,normalize(L+V)),0.),48.);
+vec3 c=uC*(.32+.72*d)+uC*.22*d2+vec3(.95,.62,.56)*rim*(.16+uGlow*.9)+vec3(sp*.16);
+gl_FragColor=vec4(c,1.);}`;
+function motor(cv) {
+  const gl = cv.getContext('webgl', {antialias: true, alpha: true, preserveDrawingBuffer: false});
+  if (!gl) return null;
+  const sh = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); return o; };
+  const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.linkProgram(pr); gl.useProgram(pr);
+  const L = n => gl.getUniformLocation(pr, n), U = {P: L('uP'), MV: L('uMV'), N: L('uN'), C: L('uC'), Pick: L('uPick'), Glow: L('uGlow')};
+  const aP = gl.getAttribLocation(pr, 'p'), aN = gl.getAttribLocation(pr, 'n');
+  gl.enable(gl.DEPTH_TEST);
+  const yukle = g => { const b = (t, d, T) => { const x = gl.createBuffer(); gl.bindBuffer(t, x); gl.bufferData(t, new T(d), gl.STATIC_DRAW); return x; };
+    return {p: b(gl.ARRAY_BUFFER, g.p, Float32Array), n: b(gl.ARRAY_BUFFER, g.n, Float32Array), ix: b(gl.ELEMENT_ARRAY_BUFFER, g.ix, Uint16Array), say: g.ix.length}; };
+  const fb = gl.createFramebuffer(), tex = gl.createTexture(), rb = gl.createRenderbuffer();
+  let fbW = 0, fbH = 0;
+  function boyut() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1), w = Math.round(cv.clientWidth * dpr), h = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+    return [w, h];
+  }
+  function ciz(nesneler, view, proj, pick) {
+    gl.useProgram(pr);
+    gl.uniformMatrix4fv(U.P, false, proj); gl.uniform1f(U.Pick, pick ? 1 : 0);
+    for (const o of nesneler) {
+      const mv = M.mul(view, o.model);
+      gl.uniformMatrix4fv(U.MV, false, mv);
+      gl.uniformMatrix3fv(U.N, false, M.m3(M.mul(view, o.nmat)));
+      gl.uniform3fv(U.C, pick ? [o.id / 255, 0, 0] : o.renk);
+      gl.uniform1f(U.Glow, o.glow || 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, o.mesh.p); gl.enableVertexAttribArray(aP); gl.vertexAttribPointer(aP, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ARRAY_BUFFER, o.mesh.n); gl.enableVertexAttribArray(aN); gl.vertexAttribPointer(aN, 3, gl.FLOAT, false, 0, 0);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, o.mesh.ix); gl.drawElements(gl.TRIANGLES, o.mesh.say, gl.UNSIGNED_SHORT, 0);
+    }
+  }
+  function sec(nesneler, view, proj, x, y) {
+    const [w, h] = [cv.width, cv.height];
+    if (fbW !== w || fbH !== h) {
+      gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
+      gl.bindRenderbuffer(gl.RENDERBUFFER, rb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT16, w, h);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, rb); fbW = w; fbH = h;
+    }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    ciz(nesneler, view, proj, true);
+    const px = new Uint8Array(4); gl.readPixels(Math.round(x), Math.round(h - y), 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return px[3] ? px[0] : 0;
+  }
+  return {gl, yukle, boyut, ciz, sec};
+}
+function nesne(mesh, t, s, r = [0, 0, 0], renk = [.5, .5, .5], ek = {}) {
+  const R = M.mul(M.RY(r[1]), M.mul(M.RX(r[0]), M.RZ(r[2])));
+  return {mesh, renk, model: M.mul(M.T(...t), M.mul(R, M.S(...s))), nmat: M.mul(R, M.S(1 / s[0], 1 / s[1], 1 / s[2])), ...ek};
+}
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+
+/* ---------- 3D halter ---------- */
+const PL = [[25, '#d7262f', .225, .055], [20, '#2f6fd6', .225, .05], [15, '#efb41a', .2, .045], [10, '#2f9a55', .175, .04], [5, '#eceae4', .115, .03], [2.5, '#2a2c31', .095, .025], [1.25, '#a7a39b', .08, .02]];
+const cvH = document.getElementById('halter'), H = motor(cvH);
+let halterNesneleri = [];
+function plakalar() {
+  const hedef = parseFloat(document.getElementById('h-kg').value), bar = +document.getElementById('h-bar').value;
+  let kalan = (hedef - bar) / 2; const taraf = [];
+  if (hedef >= bar) for (const p of PL) while (kalan >= p[0] - 1e-9) { taraf.push(p); kalan = Math.round((kalan - p[0]) * 100) / 100; }
+    const say = {}; taraf.forEach(p => { say[p[0]] = (say[p[0]] || 0) + 1; });
+  document.getElementById('h-liste').innerHTML = Object.keys(say).length ? Object.entries(say).sort((a, b) => b[0] - a[0])
+    .map(([kg, n]) => `<span><i style="background:${PL.find(p => p[0] === +kg)[1]}"></i>Her tarafa ${n} × ${(+kg).toLocaleString('tr-TR')} kg</span>`).join('') : '<span>Sadece boş bar</span>';
+  if (!H) return;
+  const Kc = H.C || (H.C = H.yukle(silindir()));
+  const o = [], yatay = [0, 0, Math.PI / 2];
+  o.push(nesne(Kc, [0, 0, 0], [.014, 1.3, .014], yatay, hex('#b9b6ae')));
+  for (const s of [1, -1]) {
+    o.push(nesne(Kc, [.86 * s, 0, 0], [.026, .5, .026], yatay, hex('#cfccc4')));
+    o.push(nesne(Kc, [.6 * s, 0, 0], [.045, .03, .045], yatay, hex('#8d8a83')));
+    let x = .62;
+    for (const p of taraf) { o.push(nesne(Kc, [(x + p[3] / 2) * s, 0, 0], [p[2], p[3], p[2]], yatay, hex(p[1]))); x += p[3] + .004; }
+    o.push(nesne(Kc, [(x + .02) * s, 0, 0], [.04, .035, .04], yatay, hex('#5d5b56')));
+  }
+  halterNesneleri = o;
+}
+if (H) {
+  let yaw = .5, pitch = .3, surukle = null, son = 0;
+  const azH = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  cvH.addEventListener('pointerdown', e => { surukle = {x: e.clientX, y: e.clientY, yaw, pitch}; cvH.setPointerCapture(e.pointerId); });
+  cvH.addEventListener('pointermove', e => { if (!surukle) return; yaw = surukle.yaw + (e.clientX - surukle.x) * .01; pitch = Math.max(-.2, Math.min(.9, surukle.pitch + (e.clientY - surukle.y) * .005)); son = performance.now(); });
+  cvH.addEventListener('pointerup', () => { surukle = null; son = performance.now(); });
+  (function kareH() {
+    const [w, h] = H.boyut(); H.gl.viewport(0, 0, w, h);
+    if (!azH && !surukle && performance.now() - son > 3000) yaw += .004;
+    const asp = w / h, uzak = asp < 1 ? 3.7 : 2.95;
+    const view = M.mul(M.T(0, -.05, -uzak), M.mul(M.RX(pitch), M.RY(yaw)));
+    H.gl.clearColor(0, 0, 0, 0); H.gl.clear(H.gl.COLOR_BUFFER_BIT | H.gl.DEPTH_BUFFER_BIT);
+    H.ciz(halterNesneleri, view, M.P(.6, asp, .1, 20), false);
+    requestAnimationFrame(kareH);
+  })();
+}
+for (const b of document.querySelectorAll('.adim')) b.onclick = () => { const i = document.getElementById('h-kg'); i.value = Math.max(+document.getElementById('h-bar').value, (parseFloat(i.value) || 0) + +b.dataset.adim); plakalar(); };
+document.getElementById('h-kg').addEventListener('input', plakalar);
+document.getElementById('h-bar').addEventListener('change', plakalar);
+plakalar();
+
+
+/* ---------- yorum plakaları ---------- */
+// Gerçek sitede yorumlar sunucudan gelir (yalnızca katılımcı izin verip eğitmen onayladıysa).
+// Taslakta gerçek yorum yok: bir önizleme plakası ve boş plakalar gösterilir.
+const YORUMLAR = [];
+const BOS = 8;
+const cvY = document.getElementById('ycv'), Y = motor(cvY);
+let ySecili = -1;
+function yKart() {
+  const k = document.getElementById('ykart'), y = YORUMLAR[ySecili];
+  if (!y) { k.style.borderLeftColor = 'var(--line)'; k.innerHTML = '<blockquote>Bu plaka henüz boş. İlk grup programı bitirince yorumlar burada olacak.</blockquote><div class="kim">Yorumlar yalnızca katılımcının izniyle ve eğitmen onayından sonra yayınlanır.</div>'; return; }
+  k.style.borderLeftColor = y.renk;
+  k.innerHTML = `${y.onizleme ? '<span class="etiket">Önizleme · yer tutucu</span>' : ''}<blockquote>${y.metin}</blockquote>
+    <div class="kim"><span class="bas" style="background:${y.renk}">${y.bas}</span><span>${y.program}</span></div>`;
+}
+if (Y) {
+  const Cy = Y.yukle(silindir()), yat = [0, 0, Math.PI / 2];
+  const sabit = [nesne(Cy, [0, 0, 0], [.013, 2.2, .013], yat, hex('#b9b6ae')), nesne(Cy, [-1.0, 0, 0], [.04, .03, .04], yat, hex('#8d8a83')), nesne(Cy, [1.0, 0, 0], [.04, .03, .04], yat, hex('#8d8a83'))];
+  const n = YORUMLAR.length + BOS, plakalar = [];
+  for (let i = 0; i < n; i++) {
+    const x = -.85 + 1.7 * i / (n - 1), y = YORUMLAR[i];
+    plakalar.push(nesne(Cy, [x, 0, 0], [y ? .2 : .17, .045, y ? .2 : .17], yat, y ? hex(y.renk) : hex('#2a2c31'), {id: i + 1, x}));
+  }
+  let yaw = .35, pitch = .28, surukle = null, son = 0, zaman = 0;
+  const az = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const kam = () => { const [w, h] = Y.boyut(); Y.gl.viewport(0, 0, w, h); const asp = w / h;
+    return {proj: M.P(.6, asp, .1, 20), view: M.mul(M.T(0, 0, asp < 1 ? -4.8 : -2.4), M.mul(M.RX(pitch), M.RY(yaw)))}; };
+  (function kareY() {
+    zaman += az ? 0 : .016;
+    if (!az && !surukle && performance.now() - son > 3000) yaw = .35 + Math.sin(zaman * .4) * .35;
+    for (const p of plakalar) {
+      const sec = p.id - 1 === ySecili, kalk = sec ? .07 : 0;
+      const yat2 = [0, 0, Math.PI / 2], o = nesne(p.mesh, [p.x, kalk, 0], sec ? [.22, .05, .22] : (YORUMLAR[p.id - 1] ? [.2, .045, .2] : [.17, .045, .17]), yat2, p.renk);
+      p.model = o.model; p.nmat = o.nmat; p.glow = sec ? .6 : 0;
+    }
+    const {proj, view} = kam();
+    Y.gl.clearColor(0, 0, 0, 0); Y.gl.clear(Y.gl.COLOR_BUFFER_BIT | Y.gl.DEPTH_BUFFER_BIT);
+    Y.ciz(sabit.concat(plakalar), view, proj, false);
+    requestAnimationFrame(kareY);
+  })();
+  const kon = e => { const r = cvY.getBoundingClientRect(), d = cvY.width / r.width; return [(e.clientX - r.left) * d, (e.clientY - r.top) * d]; };
+  cvY.addEventListener('pointerdown', e => { surukle = {x: e.clientX, y: e.clientY, yaw, pitch, h: 0}; });
+  cvY.addEventListener('pointermove', e => { if (!surukle) return; surukle.h = Math.abs(e.clientX - surukle.x) + Math.abs(e.clientY - surukle.y);
+    if (surukle.h > 6) { yaw = surukle.yaw + (e.clientX - surukle.x) * .01; pitch = Math.max(-.2, Math.min(.9, surukle.pitch + (e.clientY - surukle.y) * .005)); son = performance.now(); } });
+  cvY.addEventListener('pointerup', e => {
+    if (surukle && surukle.h <= 6) { const {proj, view} = kam(); const id = Y.sec(plakalar, view, proj, ...kon(e)); if (id) { ySecili = id - 1; yKart(); } }
+    surukle = null; son = performance.now();
+  });
+}
+yKart();
+
+/* ---------- eğilen kartlar ---------- */
+for (const k of document.querySelectorAll('.prog')) {
+  k.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    const r = k.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+    k.style.transform = `rotateY(${x * 14}deg) rotateX(${-y * 12}deg) translateZ(10px)`;
+  });
+  k.addEventListener('pointerleave', () => { k.style.transform = ''; });
+}
+}
+</script>
+</body>
+</html>
