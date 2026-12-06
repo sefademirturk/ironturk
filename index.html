@@ -112,7 +112,7 @@ a{color:inherit}
 .galeri{display:grid;gap:10px}
 .galeri .ana{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#0a0a0b;aspect-ratio:4/5}
 .galeri .ana img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
-.galeri .kucuk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.galeri .kucuk{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
 .galeri .kk{padding:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;aspect-ratio:4/5;cursor:pointer;background:#0a0a0b;opacity:.55;transition:opacity .2s,border-color .2s}
 .galeri .kk:hover,.galeri .kk.aktif{opacity:1;border-color:#f4f4f2}
 .galeri .kk img{width:100%;height:100%;object-fit:cover;display:block}
@@ -272,7 +272,7 @@ a{color:inherit}
 
 <section class="band" id="egitmen">
   <div class="wrap egitmen">
-    <div class="galeri" aria-label="Fotoğraflar"><figure class="ana"><img id="g-ana" src="img/harun-1.jpg" alt="Harun salonda, siyah atletle" width="880" height="1100" decoding="async"></figure><div class="kucuk"><button type="button" class="kk aktif" data-i="1" aria-label="Fotoğraf 1"><img src="img/harun-1.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="2" aria-label="Fotoğraf 2"><img src="img/harun-2.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="3" aria-label="Fotoğraf 3"><img src="img/harun-3.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="4" aria-label="Fotoğraf 4"><img src="img/harun-4.jpg" alt="" loading="lazy" decoding="async"></button></div></div>
+    <div class="galeri" aria-label="Fotoğraflar"><figure class="ana"><img id="g-ana" src="img/harun-1.jpg" alt="Harun salonda, siyah atletle" width="880" height="1100" decoding="async"></figure><div class="kucuk"><button type="button" class="kk aktif" data-i="1" aria-label="Fotoğraf 1"><img src="img/harun-1.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="2" aria-label="Fotoğraf 2"><img src="img/harun-2.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="3" aria-label="Fotoğraf 3"><img src="img/harun-3.jpg" alt="" loading="lazy" decoding="async"></button></div></div>
     <div>
       <div class="ust">Eğitmenin</div>
       <h2>Harun ile birebir ilerle</h2>
@@ -604,6 +604,6 @@ document.getElementById('h-bar').addEventListener('change', plakalar);
 plakalar();
 }
 </script>
-<script>(()=>{const a=document.getElementById('g-ana');if(!a)return;const alt=["Harun salonda, siyah atletle", "Harun ön kol ve biseps pozu", "Harun yakın plan, omuz ve göğüs", "Harun soyunma odasında, yan poz"];document.querySelectorAll('.galeri .kk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;a.style.opacity=0;setTimeout(()=>{a.src='img/harun-'+i+'.jpg';a.alt=alt[i-1];a.onload=()=>a.style.opacity=1;},150);document.querySelectorAll('.galeri .kk').forEach(x=>x.classList.toggle('aktif',x===b));}));})();</script>
+<script>(()=>{const a=document.getElementById('g-ana');if(!a)return;const alt=["Harun salonda, siyah atletle", "Harun ön kol ve biseps pozu", "Harun soyunma odasında, yan poz"];document.querySelectorAll('.galeri .kk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;a.style.opacity=0;setTimeout(()=>{a.src='img/harun-'+i+'.jpg';a.alt=alt[i-1];a.onload=()=>a.style.opacity=1;},150);document.querySelectorAll('.galeri .kk').forEach(x=>x.classList.toggle('aktif',x===b));}));})();</script>
 </body>
 </html>
