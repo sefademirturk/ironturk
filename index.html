@@ -109,6 +109,14 @@ a{color:inherit}
 .oz p{color:var(--mute);font-size:15px}
 
 /* eğitmen */
+.galeri{display:grid;gap:10px}
+.galeri .ana{margin:0;border-radius:20px;overflow:hidden;border:1px solid var(--line2);background:#0a0a0b;aspect-ratio:4/5}
+.galeri .ana img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s}
+.galeri .kucuk{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.galeri .kk{padding:0;border:1px solid var(--line2);border-radius:12px;overflow:hidden;aspect-ratio:4/5;cursor:pointer;background:#0a0a0b;opacity:.55;transition:opacity .2s,border-color .2s}
+.galeri .kk:hover,.galeri .kk.aktif{opacity:1;border-color:#f4f4f2}
+.galeri .kk img{width:100%;height:100%;object-fit:cover;display:block}
+
 .egitmen{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(28px,5vw,72px);align-items:center}
 .foto{aspect-ratio:4/5;border:1px dashed var(--line2);border-radius:20px;display:grid;place-items:center;text-align:center;color:var(--dim);background:radial-gradient(rgba(255,255,255,.08) 1px,transparent 1.4px) 0 0/9px 9px,#0a0a0b;padding:20px}
 .foto svg{width:44px;height:44px;stroke:var(--dim);fill:none;stroke-width:1.4;display:block;margin:0 auto 10px}
@@ -177,6 +185,7 @@ a{color:inherit}
   .kaynak{grid-template-columns:1fr 1fr}
   .altg{grid-template-columns:1fr 1fr}
   .foto{aspect-ratio:4/3}
+  .galeri .ana{aspect-ratio:1/1}.galeri .ana img{object-position:50% 20%}
 }
 @media (max-width:560px){.kaynak,.altg{grid-template-columns:1fr}.sag .hap{display:none}.ilke{grid-template-columns:1fr}}
 </style>
@@ -263,7 +272,7 @@ a{color:inherit}
 
 <section class="band" id="egitmen">
   <div class="wrap egitmen">
-    <div class="foto"><div><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 8"/></svg>Eğitmen fotoğrafı<br><small>Spor kıyafetiyle, sade bir fon önünde</small></div></div>
+    <div class="galeri" aria-label="Fotoğraflar"><figure class="ana"><img id="g-ana" src="img/harun-1.jpg" alt="Harun salonda, siyah atletle" width="880" height="1100" decoding="async"></figure><div class="kucuk"><button type="button" class="kk aktif" data-i="1" aria-label="Fotoğraf 1"><img src="img/harun-1.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="2" aria-label="Fotoğraf 2"><img src="img/harun-2.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="3" aria-label="Fotoğraf 3"><img src="img/harun-3.jpg" alt="" loading="lazy" decoding="async"></button><button type="button" class="kk" data-i="4" aria-label="Fotoğraf 4"><img src="img/harun-4.jpg" alt="" loading="lazy" decoding="async"></button></div></div>
     <div>
       <div class="ust">Eğitmenin</div>
       <h2>Harun ile birebir ilerle</h2>
@@ -595,5 +604,6 @@ document.getElementById('h-bar').addEventListener('change', plakalar);
 plakalar();
 }
 </script>
+<script>(()=>{const a=document.getElementById('g-ana');if(!a)return;const alt=["Harun salonda, siyah atletle", "Harun ön kol ve biseps pozu", "Harun yakın plan, omuz ve göğüs", "Harun soyunma odasında, yan poz"];document.querySelectorAll('.galeri .kk').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;a.style.opacity=0;setTimeout(()=>{a.src='img/harun-'+i+'.jpg';a.alt=alt[i-1];a.onload=()=>a.style.opacity=1;},150);document.querySelectorAll('.galeri .kk').forEach(x=>x.classList.toggle('aktif',x===b));}));})();</script>
 </body>
 </html>
